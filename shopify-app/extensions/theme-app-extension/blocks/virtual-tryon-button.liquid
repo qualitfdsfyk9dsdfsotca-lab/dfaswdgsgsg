@@ -1,0 +1,312 @@
+{% comment %}
+  Virtual Try-On Button - Theme App Extension Block
+  This block adds a Virtual Try-On button to product pages
+{% endcomment %}
+
+<div id="virtual-tryon-button-{{ block.id }}" class="virtual-tryon-wrapper">
+  <button
+    id="virtual-tryon-btn-{{ block.id }}"
+    class="virtual-tryon-button"
+    type="button"
+    data-product-id="{{ product.id }}"
+    data-product-image="{% if product.featured_image %}{{ product.featured_image | image_url: width: 1000 }}{% endif %}"
+  >
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"></path>
+    </svg>
+    <span>{{ block.settings.button_text }}</span>
+  </button>
+</div>
+
+<div id="virtual-tryon-modal-{{ block.id }}" class="virtual-tryon-modal" style="display: none;">
+  <div class="virtual-tryon-modal-content">
+    <button class="virtual-tryon-close" type="button">&times;</button>
+    <h2>{{ block.settings.modal_title }}</h2>
+    <p>{{ block.settings.modal_description }}</p>
+
+    <div id="upload-section-{{ block.id }}" class="upload-section">
+      <div class="upload-area" id="upload-area-{{ block.id }}">
+        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+          <polyline points="17 8 12 3 7 8"></polyline>
+          <line x1="12" y1="3" x2="12" y2="15"></line>
+        </svg>
+        <p>Click to upload your photo</p>
+        <input type="file" id="file-input-{{ block.id }}" accept="image/*" style="display: none;">
+      </div>
+    </div>
+
+    <div id="preview-section-{{ block.id }}" class="preview-section" style="display: none;">
+      <img id="preview-image-{{ block.id }}" alt="Preview">
+      <button id="generate-btn-{{ block.id }}" class="virtual-tryon-generate">Generate Try-On</button>
+    </div>
+
+    <div id="result-section-{{ block.id }}" class="result-section" style="display: none;">
+      <div class="success-message">
+        <p>Your virtual try-on has been generated!</p>
+      </div>
+      <button class="virtual-tryon-generate" id="try-another-{{ block.id }}">Try Another Photo</button>
+    </div>
+
+    <div id="loading-section-{{ block.id }}" class="loading-section" style="display: none;">
+      <div class="spinner"></div>
+      <p>Generating your virtual try-on...</p>
+    </div>
+  </div>
+</div>
+
+<style>
+  .virtual-tryon-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 24px;
+    background: linear-gradient(to right, #2563eb, #0891b2);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  }
+
+  .virtual-tryon-button:hover {
+    transform: scale(1.05);
+    box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+  }
+
+  .virtual-tryon-modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.5);
+    backdrop-filter: blur(4px);
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+
+  .virtual-tryon-modal-content {
+    background: white;
+    border-radius: 16px;
+    padding: 32px;
+    max-width: 600px;
+    width: 100%;
+    max-height: 90vh;
+    overflow-y: auto;
+    position: relative;
+    box-shadow: 0 20px 25px rgba(0, 0, 0, 0.2);
+  }
+
+  .virtual-tryon-close {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    background: none;
+    border: none;
+    font-size: 32px;
+    cursor: pointer;
+    color: #666;
+    line-height: 1;
+    padding: 0;
+    width: 32px;
+    height: 32px;
+  }
+
+  .upload-area {
+    border: 2px dashed #ccc;
+    border-radius: 12px;
+    padding: 48px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    background: #f9fafb;
+  }
+
+  .upload-area:hover {
+    border-color: #2563eb;
+    background: #eff6ff;
+  }
+
+  .preview-section img {
+    width: 100%;
+    max-height: 400px;
+    object-fit: contain;
+    border-radius: 8px;
+    margin-bottom: 16px;
+  }
+
+  .virtual-tryon-generate {
+    width: 100%;
+    padding: 12px 24px;
+    background: linear-gradient(to right, #2563eb, #0891b2);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .spinner {
+    border: 4px solid #f3f4f6;
+    border-top: 4px solid #2563eb;
+    border-radius: 50%;
+    width: 48px;
+    height: 48px;
+    animation: spin 1s linear infinite;
+    margin: 0 auto 16px;
+  }
+
+  @keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+  }
+
+  .success-message {
+    background: #d1fae5;
+    border: 1px solid #10b981;
+    border-radius: 8px;
+    padding: 16px;
+    margin-bottom: 16px;
+    color: #065f46;
+  }
+</style>
+
+<script>
+  (function() {
+    const blockId = '{{ block.id }}';
+    const shopDomain = '{{ shop.domain }}';
+    const apiUrl = '{{ block.settings.api_url }}';
+
+    const button = document.getElementById('virtual-tryon-btn-' + blockId);
+    const modal = document.getElementById('virtual-tryon-modal-' + blockId);
+    const closeBtn = modal.querySelector('.virtual-tryon-close');
+    const uploadArea = document.getElementById('upload-area-' + blockId);
+    const fileInput = document.getElementById('file-input-' + blockId);
+    const uploadSection = document.getElementById('upload-section-' + blockId);
+    const previewSection = document.getElementById('preview-section-' + blockId);
+    const previewImage = document.getElementById('preview-image-' + blockId);
+    const generateBtn = document.getElementById('generate-btn-' + blockId);
+    const resultSection = document.getElementById('result-section-' + blockId);
+    const loadingSection = document.getElementById('loading-section-' + blockId);
+    const tryAnotherBtn = document.getElementById('try-another-' + blockId);
+
+    let selectedImageBase64 = null;
+
+    button.addEventListener('click', function() {
+      modal.style.display = 'flex';
+      resetModal();
+    });
+
+    closeBtn.addEventListener('click', function() {
+      modal.style.display = 'none';
+    });
+
+    uploadArea.addEventListener('click', function() {
+      fileInput.click();
+    });
+
+    fileInput.addEventListener('change', function(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(event) {
+        const base64 = event.target.result;
+        selectedImageBase64 = base64.split(',')[1];
+        previewImage.src = base64;
+        uploadSection.style.display = 'none';
+        previewSection.style.display = 'block';
+      };
+      reader.readAsDataURL(file);
+    });
+
+    generateBtn.addEventListener('click', async function() {
+      if (!selectedImageBase64) return;
+
+      previewSection.style.display = 'none';
+      loadingSection.style.display = 'block';
+
+      try {
+        const response = await fetch(apiUrl + '/functions/v1/virtual-tryon/generate', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            shopDomain: shopDomain,
+            productId: button.dataset.productId,
+            productImageUrl: button.dataset.productImage,
+            userImageBase64: selectedImageBase64,
+          }),
+        });
+
+        const data = await response.json();
+
+        if (data.success) {
+          loadingSection.style.display = 'none';
+          resultSection.style.display = 'block';
+        } else {
+          alert('Failed to generate virtual try-on. Please try again.');
+          resetModal();
+        }
+      } catch (error) {
+        console.error('Error:', error);
+        alert('An error occurred. Please try again.');
+        resetModal();
+      }
+    });
+
+    tryAnotherBtn.addEventListener('click', function() {
+      resetModal();
+    });
+
+    function resetModal() {
+      uploadSection.style.display = 'block';
+      previewSection.style.display = 'none';
+      resultSection.style.display = 'none';
+      loadingSection.style.display = 'none';
+      fileInput.value = '';
+      selectedImageBase64 = null;
+    }
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Virtual Try-On Button",
+  "target": "section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "button_text",
+      "label": "Button Text",
+      "default": "Virtual Try-On"
+    },
+    {
+      "type": "text",
+      "id": "modal_title",
+      "label": "Modal Title",
+      "default": "Virtual Try-On"
+    },
+    {
+      "type": "text",
+      "id": "modal_description",
+      "label": "Modal Description",
+      "default": "Upload a full-body photo to see how this item looks on you"
+    },
+    {
+      "type": "text",
+      "id": "api_url",
+      "label": "API URL",
+      "default": "https://your-supabase-url.supabase.co"
+    }
+  ]
+}
+{% endschema %}
